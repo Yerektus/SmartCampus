@@ -61,4 +61,11 @@ describe('Duration feedback (Issues #1, #2)', () => {
     getReasonCode(room(), data, r121, NOW);
     expect(data).toEqual(snapshot);
   });
+
+  it('TC-17 AC6 (AI-1): 120 min 20 s never reads as "120 minutes exceeds 120"', () => {
+    const r = { start: '2026-11-02T16:00:00', end: '2026-11-02T18:00:20' };
+    expect(checkAvailability(room(), bookings(), r, NOW)).toBe('Unavailable');
+    expect(requestDurationMinutes(r)).toBe(121);
+    expect(getUnavailableMessage(getReasonCode(room(), bookings(), r, NOW), r)).toContain('121 minutes');
+  });
 });
