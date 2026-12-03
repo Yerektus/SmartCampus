@@ -6,12 +6,12 @@ import type { ReasonCode } from './explain/reason';
 
 export const GENERIC_UNAVAILABLE_MESSAGE = 'This time slot is not available.';
 
-/** Whole minutes between request.start and request.end, or null if a date is unreadable. */
+/** Minutes between request.start and request.end, rounded UP (so 120m20s reads as 121), or null if a date is unreadable. */
 export function requestDurationMinutes(request: { start: string; end: string }): number | null {
   const start = new Date(request.start).getTime();
   const end = new Date(request.end).getTime();
   if (Number.isNaN(start) || Number.isNaN(end)) return null;
-  return Math.round((end - start) / 60000);
+  return Math.ceil((end - start) / 60000);
 }
 
 /** Message shown under an Unavailable result. Only the TOO_LONG case gets specific text. */
