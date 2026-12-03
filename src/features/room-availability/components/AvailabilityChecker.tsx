@@ -6,6 +6,8 @@ import { buildExplainRequest } from '@/features/room-availability/explain/snapsh
 import type { ExplainResult } from '@/features/room-availability/explain/explain';
 import type { SimulateMode } from '@/features/room-availability/explain/mockAdapter';
 import { mockAdapter } from '@/features/room-availability/explain/mockAdapter';
+import { getReasonCode } from '@/features/room-availability/explain/reason';
+import { getUnavailableMessage } from '@/features/room-availability/validationMessage';
 
 const FIXED_NOW = new Date('2026-11-02T08:00:00');
 const DATE_STR = '2026-11-02';
@@ -51,6 +53,7 @@ export function AvailabilityChecker() {
   const [startStr, setStartStr] = useState('11:00');
   const [endStr, setEndStr] = useState('12:00');
   const [result, setResult] = useState<'Available' | 'Unavailable' | null>(null);
+  const [unavailableMessage, setUnavailableMessage] = useState('');
   const [explain, setExplain] = useState<ExplainResult | null>(null);
   const [explainLoading, setExplainLoading] = useState(false);
   const [simulate, setSimulate] = useState<SimulateMode>('ok');
@@ -75,6 +78,10 @@ export function AvailabilityChecker() {
       end: toDateTimeString(endStr),
     };
     const status = checkAvailability(room, DEFAULT_BOOKINGS, request, FIXED_NOW);
+    // Feedback text only (AC6); the status above stays authoritative.
+    setUnavailableMessage(
+      getUnavailableMessage(getReasonCode(room, DEFAULT_BOOKINGS, request, FIXED_NOW), request),
+    );
     requestSeq.current += 1;
     setExplain(null);
     setExplainLoading(false);
@@ -205,7 +212,7 @@ export function AvailabilityChecker() {
                 >
                   {result === 'Available'
                     ? 'This time slot is free. You can proceed with booking it.'
-                    : 'This time slot is not available.'}
+                    : unavailableMessage}
                 </p>
               </div>
             </div>
